@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7fb">
+    <meta name="description" content="A simple, searchable library for viewing your PDF documents.">
+    <title>Shravan Gujaran — PDF Library</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Papertrail home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M6.75 3.75h7.5l4.5 4.5v12h-12v-16.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+              <path d="M14.25 3.75v4.5h4.5M9.75 12h6M9.75 15.75h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span>ShanPDF<span class="brand-period">.</span></span>
+        </a>
+        <div class="topbar-actions">
+          <span class="topbar-label"><span class="status-dot"></span> Your document library</span>
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2.5 12h2m15 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            <span id="theme-label">Dark mode</span>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section class="intro" aria-labelledby="page-title">
+          <div class="intro-copy">
+            <p class="eyebrow">A LITTLE MORE ORGANIZED</p>
+            <h1 id="page-title">Your PDFs,<br><span>all in one place.</span></h1>
+            <p class="intro-description">A quiet corner for the documents you need. Find one, open it, and get right to reading.</p>
+          </div>
+          <div class="intro-art" aria-hidden="true">
+            <div class="art-glow"></div>
+            <div class="paper paper-back"></div>
+            <div class="paper paper-middle"></div>
+            <div class="paper paper-front">
+              <span class="paper-small-line"></span>
+              <span class="paper-heading-line"></span>
+              <span class="paper-line"></span>
+              <span class="paper-line short"></span>
+              <span class="paper-chart"><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="paper-line"></span>
+              <span class="paper-line short"></span>
+            </div>
+            <span class="art-sparkle sparkle-one">✳</span>
+            <span class="art-sparkle sparkle-two">✦</span>
+          </div>
+        </section>
+
+        <section class="library" aria-labelledby="library-title">
+          <div class="library-heading">
+            <div>
+              <p class="eyebrow">THE COLLECTION</p>
+              <h2 id="library-title">Your library <span id="document-count" class="count-pill">04</span></h2>
+            </div>
+            <label class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.3" stroke="currentColor" stroke-width="1.7"/>
+                <path d="m15.5 15.5 4.1 4.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+              <input id="search" type="search" placeholder="Find a document..." autocomplete="off" aria-label="Search documents">
+              <kbd>/</kbd>
+            </label>
+          </div>
+
+          <div id="document-grid" class="document-grid" aria-live="polite"></div>
+          <p id="empty-state" class="empty-state" hidden>No documents match that search. Try another title.</p>
+        </section>
+
+        <aside class="setup-note">
+          <span class="setup-icon" aria-hidden="true">i</span>
+          <p><strong>Your PDFs are connected.</strong> Keep these files in the <code>pdfs</code> folder when you publish. You can change their titles in <code>app.js</code>.</p>
+        </aside>
+      </main>
+
+      <footer class="footer">
+        <span>Made for a little less searching.</span>
+        <span>PDF LIBRARY <span class="footer-dot">·</span> 2026</span>
+      </footer>
+    </div>
+
+    <dialog id="viewer" class="viewer">
+      <div class="viewer-toolbar">
+        <div class="viewer-title-wrap">
+          <span class="viewer-file-icon" aria-hidden="true">PDF</span>
+          <div>
+            <h2 id="viewer-title">Document</h2>
+            <p id="viewer-filename"></p>
+          </div>
+        </div>
+        <div class="viewer-actions">
+          <a id="download-link" class="viewer-download" href="#" download>Download <span aria-hidden="true">↓</span></a>
+          <button id="close-viewer" class="close-button" type="button" aria-label="Close PDF viewer">×</button>
+        </div>
+      </div>
+      <iframe id="pdf-frame" title="PDF document viewer"></iframe>
+    </dialog>
+  </body>
+</html>
