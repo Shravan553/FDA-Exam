@@ -1,34 +1,34 @@
-const documents = [
-  {
+const documentDetails = new Map([
+  ["karnataka-fda-sda-2026-3000-dsert-gs-one-liners-10-full-mock-tests-kannada.pdf", {
     title: "3000 DSERT GS One-Liners + 10 Mock Tests",
-    filename: "karnataka-fda-sda-2026-3000-dsert-gs-one-liners-10-full-mock-tests-kannada.pdf",
-    path: "pdfs/karnataka-fda-sda-2026-3000-dsert-gs-one-liners-10-full-mock-tests-kannada.pdf",
     colors: ["#edf1ff", "#dce4ff", "#7089d8"]
-  },
-  {
+  }],
+  ["karnataka-fda-sda-2026-karnataka-gk-budget-2026-27-current-affairs-kannada.pdf", {
     title: "Karnataka GK, Budget & Current Affairs",
-    filename: "karnataka-fda-sda-2026-karnataka-gk-budget-2026-27-current-affairs-kannada.pdf",
-    path: "pdfs/karnataka-fda-sda-2026-karnataka-gk-budget-2026-27-current-affairs-kannada.pdf",
     colors: ["#eaf4f1", "#d8eee7", "#579a83"]
-  },
-  {
+  }],
+  ["karnataka-fda-sda-2026-paper-2-master-guide-general-kannada-general-english-computer-knowledge-kannada.pdf", {
     title: "Paper 2 Master Guide",
-    filename: "karnataka-fda-sda-2026-paper-2-master-guide-general-kannada-general-english-computer-knowledge-kannada.pdf",
-    path: "pdfs/karnataka-fda-sda-2026-paper-2-master-guide-general-kannada-general-english-computer-knowledge-kannada.pdf",
     colors: ["#fff2e8", "#ffe4d1", "#cc885a"]
-  },
-  {
+  }],
+  ["karnataka-fda-sda-2026-previous-paper-pattern-question-bank-topic-wise-solved-kannada.pdf", {
     title: "Previous Paper Pattern Question Bank",
-    filename: "karnataka-fda-sda-2026-previous-paper-pattern-question-bank-topic-wise-solved-kannada.pdf",
-    path: "pdfs/karnataka-fda-sda-2026-previous-paper-pattern-question-bank-topic-wise-solved-kannada.pdf",
     colors: ["#f3edfa", "#e7dcf4", "#9574b5"]
-  }
+  }]
+]);
+const coverColors = [
+  ["#edf1ff", "#dce4ff", "#7089d8"],
+  ["#eaf4f1", "#d8eee7", "#579a83"],
+  ["#fff2e8", "#ffe4d1", "#cc885a"],
+  ["#f3edfa", "#e7dcf4", "#9574b5"]
 ];
+let documents = [];
 
 const grid = document.querySelector("#document-grid");
 const search = document.querySelector("#search");
 const count = document.querySelector("#document-count");
 const emptyState = document.querySelector("#empty-state");
+const libraryStatus = document.querySelector("#library-status");
 const viewer = document.querySelector("#viewer");
 const viewerTitle = document.querySelector("#viewer-title");
 const viewerFilename = document.querySelector("#viewer-filename");
@@ -105,6 +105,56 @@ function renderDocuments(query = "") {
   emptyState.hidden = matches.length > 0;
 }
 
+function titleFromFilename(filename) {
+  return filename
+    .replace(/\.pdf$/i, "")
+    .replace(/[-_]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\b[a-z]/g, character => character.toUpperCase());
+}
+
+async function loadDocuments() {
+  const files = [];
+  let page = 1;
+
+  while (true) {
+    const response = await fetch(
+      `https://api.github.com/repos/Shravan553/FDA-Exam/contents/pdfs?ref=main&per_page=100&page=${page}`,
+      { headers: { Accept: "application/vnd.github+json" }, cache: "no-store" }
+    );
+    if (!response.ok) {
+      throw new Error(`GitHub returned ${response.status} while listing PDFs.`);
+    }
+
+    const entries = await response.json();
+    if (!Array.isArray(entries)) {
+      throw new Error("GitHub returned an unexpected response while listing PDFs.");
+    }
+
+    files.push(...entries.filter(entry => entry.type === "file" && /\.pdf$/i.test(entry.name)));
+    if (entries.length < 100) break;
+    page += 1;
+  }
+
+  documents = files
+    .sort((left, right) => left.name.localeCompare(right.name))
+    .map((file, index) => {
+      const details = documentDetails.get(file.name);
+      return {
+        title: details ? details.title : titleFromFilename(file.name),
+        filename: file.name,
+        path: `pdfs/${encodeURIComponent(file.name)}`,
+        colors: details ? details.colors : coverColors[index % coverColors.length]
+      };
+    });
+
+  libraryStatus.textContent = documents.length
+    ? `${documents.length} PDF${documents.length === 1 ? "" : "s"} synced from the GitHub pdfs folder.`
+    : "No PDF files found in the GitHub pdfs folder.";
+  renderDocuments(search.value);
+}
+
 function openDocument(index) {
   const document = documents[index];
   if (!document) return;
@@ -140,4 +190,7 @@ document.addEventListener("keydown", event => {
   }
 });
 
-renderDocuments();
+loadDocuments().catch(error => {
+  console.error("Could not load the PDF library from GitHub.", error);
+  libraryStatus.textContent = "Could not load PDFs from GitHub. Refresh the page to try again.";
+});

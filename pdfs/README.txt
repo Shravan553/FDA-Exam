@@ -1,11 +1,8 @@
-The library page is connected to these four PDFs:
+Add PDF files to this folder and push them to the main branch. The library
+automatically lists PDF files from this folder using the GitHub API. New
+document titles are generated from their filenames; the existing documents
+have custom titles and cover colors in app.js.
 
-karnataka-fda-sda-2026-3000-dsert-gs-one-liners-10-full-mock-tests-kannada.pdf
-karnataka-fda-sda-2026-karnataka-gk-budget-2026-27-current-affairs-kannada.pdf
-karnataka-fda-sda-2026-paper-2-master-guide-general-kannada-general-english-computer-knowledge-kannada.pdf
-karnataka-fda-sda-2026-previous-paper-pattern-question-bank-topic-wise-solved-kannada.pdf
-
-The site reads these files directly, so include this folder when you publish.
-Each library card previews the first page; clicking anywhere on the card opens
-the PDF viewer. Document titles and paths are configured in the documents list
-in app.js.
+Connect the Vercel project to this GitHub repository and deploy the main
+branch so newly added files are also available at their paths on the website.
+Each library card previews the first page; clicking it opens the PDF viewer.
